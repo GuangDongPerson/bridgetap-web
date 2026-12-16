@@ -1,4 +1,5 @@
 import {takeoffs} from './comparison.js';
+import {t} from './i18n.js';
 
 const color = /§(#[0-9a-f]{6}|[0-9a-fk-or])/gi;
 const palette = ['#000','#55f','#5a5','#5aa','#e44','#a0a','#fa0','#aaa',
@@ -55,8 +56,13 @@ export function bridgeSummary(data) {
     anchor = tick;
     previous = coord;
     const delta = Number.isNaN(change) ? '+.n/a' : sign + '.' + digits(Math.abs(change));
-    return {tick, text: '§b» Jump #' + (index + 1) + ': §e.' + digits(coord) +
-      (change < 0 ? ' §c' : ' §a') + delta + ' §7(' + elapsed + 't)'};
+    return {tick, text: t('bridge.generatedJump', {
+      index: index + 1,
+      coord: digits(coord),
+      sign: change < 0 ? ' §c' : ' §a',
+      delta,
+      elapsed
+    })};
   });
   return {axis, end, rows, jumps: summary.jumps ?? jumps.length,
     time: summary.time ?? end / 20, status: summary.status};
@@ -72,9 +78,16 @@ export function createBridgeOverlay(root, data, prefix = '') {
   root.replaceChildren(header, list);
   return tick => {
     const finished = tick >= info.end;
-    const status = finished ? {SUCCESS:'Success', FAILED:'Failed'}[info.status] ?? 'Replay' : 'Replay';
-    header.textContent = prefix + status + ' ' + (finished ? info.time : tick / 20).toFixed(2) + ' s · ' +
-      info.jumps + ' jump' + (info.jumps === 1 ? '' : 's') + ' · Axis ' + info.axis;
+    const statusKey = finished && info.status === 'SUCCESS' ? 'bridge.status.success'
+      : finished && info.status === 'FAILED' ? 'bridge.status.failed' : 'bridge.status.replay';
+    const jumpKey = info.jumps === 1 ? 'bridge.jump.one' : 'bridge.jump.other';
+    header.textContent = t('bridge.summary', {
+      prefix,
+      status: t(statusKey),
+      time: (finished ? info.time : tick / 20).toFixed(2),
+      jumps: t(jumpKey, {count: info.jumps}),
+      axis: info.axis
+    });
     elements.forEach((element, index) => { element.hidden = info.rows[index].tick > tick; });
     list.scrollTop = list.scrollHeight;
   };

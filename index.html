@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Review and share your bridging replays with BridgeTap.">
-  <title>BridgeTap — Bridging Replays</title>
+  <meta name="description" content="" data-i18n-attr="content:meta.description">
+  <title data-i18n="meta.title"></title>
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BridgeTap">
-  <meta property="og:title" content="BridgeTap — Bridging Replays">
-  <meta property="og:description" content="Watch, compare, and share interactive 3D bridging replays.">
+  <meta property="og:title" content="" data-i18n-attr="content:meta.ogTitle">
+  <meta property="og:description" content="" data-i18n-attr="content:meta.ogDescription">
   <meta property="og:image" content="https://bridgetap.vercel.app/bridge.jpg">
-  <meta property="og:image:alt" content="BridgeTap replay player">
+  <meta property="og:image:alt" content="" data-i18n-attr="content:meta.ogImageAlt">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#70e8da">
   <link rel="icon" type="image/png" href="/bridgetap-logo.png">
@@ -18,153 +18,282 @@
   <script type="module" src="/main.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header><a class="brand" href="/" aria-label="BridgeTap home"><img src="/bridgetap-logo.png" alt="" width="40" height="40">Bridge<span>Tap</span></a><nav aria-label="Main navigation">
-    <a href="/#features-title">Features</a><a href="/#install-title">Install</a><a href="/replay">Replays</a><a href="https://discord.gg/7gYxewvgjD">Discord</a>
-    <a href="https://github.com/sgggnnn/bridgetap">GitHub</a>
-  </nav></header>
+  <a class="skip-link" href="#main" data-i18n="skip.content"></a>
+  <header>
+    <a class="brand" href="/" aria-label="" data-i18n-attr="aria-label:common.home"><img src="/bridgetap-logo.png" alt="" width="40" height="40">Bridge<span>Tap</span></a>
+    <div class="header-actions">
+      <div class="language-switch" role="group" aria-label="" data-i18n-attr="aria-label:common.language">
+        <button type="button" data-locale="en" lang="en" aria-pressed="false">EN</button>
+        <button type="button" data-locale="zh-CN" lang="zh-CN" aria-pressed="false">中文</button>
+      </div>
+      <nav aria-label="" data-i18n-attr="aria-label:common.mainNavigation">
+        <a href="/#features-title" data-i18n="nav.features"></a>
+        <a href="/#install-title" data-i18n="nav.install"></a>
+        <a href="/replay" data-i18n="nav.replays"></a>
+        <a href="https://discord.gg/7gYxewvgjD" data-i18n="nav.discord"></a>
+        <a href="https://github.com/sgggnnn/bridgetap" data-i18n="nav.github"></a>
+      </nav>
+    </div>
+  </header>
   <main id="main">
     <section id="home">
       <div class="hero-layout">
         <div class="hero">
-          <p class="eyebrow"><span class="status-dot"></span> BUILT FOR MINECRAFT 1.8.9</p>
-          <h1>Every block.<br>Every jump.<br><span>Make it count.</span></h1>
-          <p class="hero-description">A better bridge starts with a closer look. Record your runs, find your rhythm, and see exactly where you can improve.</p>
+          <p class="eyebrow"><span class="status-dot"></span><span data-i18n="hero.eyebrow"></span></p>
+          <h1><span data-i18n="hero.titleLine1"></span><br><span data-i18n="hero.titleLine2"></span><br><span class="hero-highlight" data-i18n="hero.titleHighlight"></span></h1>
+          <p class="hero-description" data-i18n="hero.description"></p>
           <div class="actions">
-            <a class="primary" href="https://github.com/sgggnnn/bridgetap/releases/latest">Download BridgeTap <span aria-hidden="true">↗</span></a>
-            <a class="secondary" href="/replay">Open a replay <span aria-hidden="true">→</span></a>
+            <a class="primary" href="https://github.com/sgggnnn/bridgetap/releases/latest"><span data-i18n="hero.download"></span><span aria-hidden="true">↗</span></a>
+            <a class="secondary" href="/replay"><span data-i18n="hero.openReplay"></span><span aria-hidden="true">→</span></a>
           </div>
-          <p class="hero-note">Forge &amp; OneClient <span>·</span> Free camera &amp; first-person playback</p>
+          <p class="hero-note" data-i18n="hero.note"></p>
         </div>
         <figure class="hero-preview">
-          <div class="preview-top"><span><i class="status-dot"></i> REPLAY / IN GAME</span><span>BRIDGETAP</span></div>
-          <img src="/bridge.jpg" alt="BridgeTap's in-game replay interface showing a recorded Minecraft bridge" width="1280" height="720" fetchpriority="high">
-          <figcaption><span class="preview-icon" aria-hidden="true">↗</span><div><strong>A new perspective on every run.</strong><span>Replay your bridge. Understand your movement.</span></div></figcaption>
+          <div class="preview-top"><span><i class="status-dot"></i><span data-i18n="preview.status"></span></span><span data-i18n="preview.brand"></span></div>
+          <img src="/bridge.jpg" alt="" width="1280" height="720" fetchpriority="high" data-i18n-attr="alt:preview.alt">
+          <figcaption><span class="preview-icon" aria-hidden="true">↗</span><div><strong data-i18n="preview.title"></strong><span data-i18n="preview.subtitle"></span></div></figcaption>
         </figure>
       </div>
-      <div class="platform-strip"><span>YOUR NEXT PERSONAL BEST STARTS HERE</span><span>Record <b>→</b> Review <b>→</b> Improve</span></div>
+      <div class="platform-strip">
+        <span data-i18n="platform.nextBest"></span>
+        <span><span data-i18n="platform.record"></span> <b aria-hidden="true">→</b> <span data-i18n="platform.review"></span> <b aria-hidden="true">→</b> <span data-i18n="platform.improve"></span></span>
+      </div>
       <section class="features" aria-labelledby="features-title">
-        <div class="section-heading"><p class="eyebrow">LESS GUESSWORK. MORE PROGRESS.</p><h2 id="features-title">Get to know your bridge.</h2><p>From the first placement to the final jump, the details make the difference.</p></div>
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="features.eyebrow"></p>
+          <h2 id="features-title" data-i18n="features.title"></h2>
+          <p data-i18n="features.description"></p>
+        </div>
         <div class="feature-grid">
-          <article class="feature-card"><span class="feature-number">01 / REPLAY</span><div class="feature-symbol" aria-hidden="true">▷</div><h3>See the whole picture.</h3><p>Explore your recorded run with a free camera or jump into first-person view. Slow it down and inspect each tick.</p><a href="/replay">Explore the player <span aria-hidden="true">↗</span></a></article>
-          <article class="feature-card"><span class="feature-number">02 / ANALYZE</span><div class="feature-symbol" aria-hidden="true">⌁</div><h3>Find your next improvement.</h3><p>Review jump timing, coordinates, clicks and recorded inputs. Compare two replays side by side in the same scene.</p><a href="/replay">Compare your runs <span aria-hidden="true">↗</span></a></article>
-          <article class="feature-card"><span class="feature-number">03 / SHARE</span><div class="feature-symbol" aria-hidden="true">↗</div><h3>A run worth sharing.</h3><p>Open a .btreplay file right in your browser. Publish it when you're ready and share an interactive replay with a link.</p><a href="/replay">Open your replay <span aria-hidden="true">↗</span></a></article>
+          <article class="feature-card" data-feature="replay">
+            <span class="feature-number" data-i18n="features.replay.number"></span>
+            <div class="feature-symbol" aria-hidden="true">▷</div>
+            <h3 data-i18n="features.replay.title"></h3>
+            <p data-i18n="features.replay.body"></p>
+            <div class="feature-card-actions">
+              <a href="/replay"><span data-i18n="features.replay.action"></span><span aria-hidden="true">↗</span></a>
+              <button class="feature-drawer-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="feature-drawer" data-feature-drawer="replay"><span data-i18n="features.details"></span><span aria-hidden="true">＋</span></button>
+            </div>
+          </article>
+          <article class="feature-card" data-feature="analyze">
+            <span class="feature-number" data-i18n="features.analyze.number"></span>
+            <div class="feature-symbol" aria-hidden="true">⌁</div>
+            <h3 data-i18n="features.analyze.title"></h3>
+            <p data-i18n="features.analyze.body"></p>
+            <div class="feature-card-actions">
+              <a href="/replay"><span data-i18n="features.analyze.action"></span><span aria-hidden="true">↗</span></a>
+              <button class="feature-drawer-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="feature-drawer" data-feature-drawer="analyze"><span data-i18n="features.details"></span><span aria-hidden="true">＋</span></button>
+            </div>
+          </article>
+          <article class="feature-card" data-feature="share">
+            <span class="feature-number" data-i18n="features.share.number"></span>
+            <div class="feature-symbol" aria-hidden="true">↗</div>
+            <h3 data-i18n="features.share.title"></h3>
+            <p data-i18n="features.share.body"></p>
+            <div class="feature-card-actions">
+              <a href="/replay"><span data-i18n="features.share.action"></span><span aria-hidden="true">↗</span></a>
+              <button class="feature-drawer-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="feature-drawer" data-feature-drawer="share"><span data-i18n="features.details"></span><span aria-hidden="true">＋</span></button>
+            </div>
+          </article>
         </div>
       </section>
       <section class="installation" aria-labelledby="install-title">
-        <div class="section-heading"><p class="eyebrow">FROM DOWNLOAD TO YOUR FIRST REPLAY</p><h2 id="install-title">Three steps. Then jump.</h2></div>
-        <div class="install-grid"><article><span>01</span><h3>Pick your edition.</h3><p>Download the Forge 1.8.9 or OneClient / Ornithe edition from the GitHub release assets.</p><a href="https://github.com/sgggnnn/bridgetap/releases/latest">Get the mod ↗</a></article><article><span>02</span><h3>Drop it in. Launch.</h3><p>Place the JAR in your instance’s mods folder, replace any older BridgeTap version, and launch Minecraft with the matching loader.</p></article><article><span>03</span><h3>Make your first run.</h3><p>Press B to open your replay library. Review your recorded run in game, or export a .btreplay file to open here.</p></article></div>
+        <div class="section-heading">
+          <p class="eyebrow" data-i18n="install.eyebrow"></p>
+          <h2 id="install-title" data-i18n="install.title"></h2>
+        </div>
+        <div class="install-grid">
+          <article><span>01</span><h3 data-i18n="install.step1.title"></h3><p data-i18n="install.step1.body"></p><a href="https://github.com/sgggnnn/bridgetap/releases/latest"><span data-i18n="install.step1.action"></span> ↗</a></article>
+          <article><span>02</span><h3 data-i18n="install.step2.title"></h3><p data-i18n="install.step2.body"></p></article>
+          <article><span>03</span><h3 data-i18n="install.step3.title"></h3><p data-i18n="install.step3.body"></p></article>
+        </div>
       </section>
-      <section class="mod-details" aria-labelledby="mod-title"><div class="section-heading"><p class="eyebrow">MORE THAN A REPLAY PLAYER</p><h2 id="mod-title">Your practice, upgraded.</h2></div><div class="detail-grid"><article><h3>Live bridge HUD</h3><p>Track jump coordinates, axis deltas, ticks, turns and gain. Customize colors and position with the visual HUD editor.</p></article><article><h3>A library for your progress</h3><p>Organize recordings with folders, favorites, filters and bookmarks. Follow your progress with persistent statistics.</p></article><article><h3>Make it your own</h3><p>Practice with island presets, customize block appearances, and save keybind profiles for your setup.</p></article><article><h3>Keep the highlight</h3><p>Export replay videos in game. Optional native tools enable Windows clips and audio recording.</p></article></div><a class="text-link" href="https://github.com/sgggnnn/bridgetap#readme">Full documentation &amp; compatibility details ↗</a></section>
-      <section class="creator" aria-labelledby="creator-title"><img src="/bridgetap-logo.png" alt="BridgeTap logo" width="112" height="112" loading="lazy"><div><p class="eyebrow">MEET THE CREATOR</p><h2 id="creator-title">Made by <a href="https://github.com/sgggnnn">sgggnnn ↗</a></h2><p>BridgeTap is developed by sgggnnn and shared on GitHub. Explore the code, follow development, report a bug, or join the community.</p><div class="actions"><a class="secondary" href="https://github.com/sgggnnn/bridgetap">View the GitHub project ↗</a><a class="text-link" href="https://discord.gg/7gYxewvgjD">Join the Discord ↗</a></div></div></section>
-      <section class="getting-started" aria-labelledby="start-title"><div><p class="eyebrow">READY WHEN YOU ARE</p><h2 id="start-title">Your bridge. A closer look.</h2><p>Install BridgeTap for Minecraft 1.8.9 to record your runs.<br>Already have a recording? Open it in the browser.</p></div><a class="primary" href="/replay">Let's replay <span aria-hidden="true">→</span></a></section>
+      <section class="mod-details" aria-labelledby="mod-title">
+        <div class="section-heading"><p class="eyebrow" data-i18n="mods.eyebrow"></p><h2 id="mod-title" data-i18n="mods.title"></h2></div>
+        <div class="detail-grid">
+          <article><h3 data-i18n="mods.live.title"></h3><p data-i18n="mods.live.body"></p></article>
+          <article><h3 data-i18n="mods.library.title"></h3><p data-i18n="mods.library.body"></p></article>
+          <article><h3 data-i18n="mods.customize.title"></h3><p data-i18n="mods.customize.body"></p></article>
+          <article><h3 data-i18n="mods.highlight.title"></h3><p data-i18n="mods.highlight.body"></p></article>
+        </div>
+        <a class="text-link" href="https://github.com/sgggnnn/bridgetap#readme"><span data-i18n="mods.docs"></span> ↗</a>
+      </section>
+      <section class="creator" aria-labelledby="creator-title">
+        <img src="/bridgetap-logo.png" alt="" data-i18n-attr="alt:common.logoAlt" width="112" height="112" loading="lazy">
+        <div>
+          <p class="eyebrow" data-i18n="creator.eyebrow"></p>
+          <h2 id="creator-title"><span data-i18n="creator.before"></span> <a href="https://github.com/sgggnnn">sgggnnn ↗</a> <span data-i18n="creator.after"></span></h2>
+          <p data-i18n="creator.body"></p>
+          <div class="actions">
+            <a class="secondary" href="https://github.com/sgggnnn/bridgetap"><span data-i18n="creator.github"></span> ↗</a>
+            <a class="text-link" href="https://discord.gg/7gYxewvgjD"><span data-i18n="creator.discord"></span> ↗</a>
+          </div>
+        </div>
+      </section>
+      <section class="getting-started" aria-labelledby="start-title">
+        <div>
+          <p class="eyebrow" data-i18n="start.eyebrow"></p>
+          <h2 id="start-title" data-i18n="start.title"></h2>
+          <p><span data-i18n="start.bodyLine1"></span><br><span data-i18n="start.bodyLine2"></span></p>
+        </div>
+        <a class="primary" href="/replay"><span data-i18n="start.action"></span><span aria-hidden="true">→</span></a>
+      </section>
     </section>
     <section id="replay" hidden>
-      <div class="replay-heading"><p class="eyebrow">THE DETAILS MAKE THE DIFFERENCE</p><h1>Replay studio<span>.</span></h1><p>Slow it down. Change your perspective. Find your next improvement.</p></div>
-      <label class="upload"><span class="upload-icon" aria-hidden="true">↑</span><strong>Open your replay</strong><span>Choose a .btreplay file to get started</span><input type="file" id="file" accept=".btreplay" aria-label="Choose a BridgeTap replay"><small>Up to 10 MiB · Played locally until you choose to publish</small></label>
+      <div class="replay-heading">
+        <p class="eyebrow" data-i18n="replay.eyebrow"></p>
+        <h1><span data-i18n="replay.title"></span><span aria-hidden="true">.</span></h1>
+        <p data-i18n="replay.description"></p>
+      </div>
+      <label class="upload">
+        <span class="upload-icon" aria-hidden="true">↑</span>
+        <strong data-i18n="replay.upload.title"></strong>
+        <span data-i18n="replay.upload.choose"></span>
+        <input type="file" id="file" accept=".btreplay" aria-label="" data-i18n-attr="aria-label:replay.upload.inputAria">
+        <small data-i18n="replay.upload.limit"></small>
+      </label>
       <p id="status" role="status"></p>
       <div id="player" hidden>
         <div class="viewport" id="replay-viewport">
-          <div id="stage" aria-label="3D replay scene"></div>
+          <div id="stage" aria-label="" data-i18n-attr="aria-label:replay.stageAria"></div>
           <div class="replay-left-hud">
-          <div class="coordinates-hud" aria-label="Recorded coordinates and angles">
-            <div class="coordinates-row">
-              <strong class="replay-a">A</strong>
-              <div><div id="coords-a"></div><div class="recorded-angles" id="angles-a"></div></div>
+            <div class="coordinates-hud" aria-label="" data-i18n-attr="aria-label:replay.coordsAria">
+              <div class="coordinates-row">
+                <strong class="replay-a">A</strong>
+                <div><div id="coords-a"></div><div class="recorded-angles" id="angles-a"></div></div>
+              </div>
+              <div class="coordinates-row" id="coords-b-row" hidden>
+                <strong class="replay-b">B</strong>
+                <div><div id="coords-b"></div><div class="recorded-angles" id="angles-b"></div></div>
+              </div>
             </div>
-            <div class="coordinates-row" id="coords-b-row" hidden>
-              <strong class="replay-b">B</strong>
-              <div><div id="coords-b"></div><div class="recorded-angles" id="angles-b"></div></div>
+            <div class="keystrokes" aria-label="" data-i18n-attr="aria-label:replay.inputsAria">
+              <div class="key-panel" id="keys-a">
+                <strong class="replay-a">A</strong><small class="key-missing" hidden data-i18n="replay.noInput"></small>
+                <div class="key-grid"><span class="key-forward" data-bit="0">W</span><span data-bit="2">A</span><span data-bit="1">S</span><span data-bit="3">D</span>
+                  <span class="key-jump" data-bit="4" data-i18n="keys.space"></span><span class="key-click" data-bit="7" data-i18n="keys.lmb"></span><span class="key-click" data-bit="8" data-i18n="keys.rmb"></span></div>
+              </div>
+              <div class="key-panel" id="keys-b" hidden>
+                <strong class="replay-b">B</strong><small class="key-missing" hidden data-i18n="replay.noInput"></small>
+                <div class="key-grid"><span class="key-forward" data-bit="0">W</span><span data-bit="2">A</span><span data-bit="1">S</span><span data-bit="3">D</span>
+                  <span class="key-jump" data-bit="4" data-i18n="keys.space"></span><span class="key-click" data-bit="7" data-i18n="keys.lmb"></span><span class="key-click" data-bit="8" data-i18n="keys.rmb"></span></div>
+              </div>
             </div>
-          </div>
-          <div class="keystrokes" aria-label="Recorded inputs">
-            <div class="key-panel" id="keys-a">
-              <strong class="replay-a">A</strong><small class="key-missing" hidden>No input data recorded</small>
-              <div class="key-grid"><span class="key-forward" data-bit="0">W</span><span data-bit="2">A</span><span data-bit="1">S</span><span data-bit="3">D</span>
-                <span class="key-jump" data-bit="4">Space</span><span class="key-click" data-bit="7">LMB</span><span class="key-click" data-bit="8">RMB</span></div>
+            <div class="bridge-summaries" aria-label="" data-i18n-attr="aria-label:replay.summaryAria">
+              <section id="bridge-summary-a"></section>
+              <section id="bridge-summary-b" hidden></section>
             </div>
-            <div class="key-panel" id="keys-b" hidden>
-              <strong class="replay-b">B</strong><small class="key-missing" hidden>No input data recorded</small>
-              <div class="key-grid"><span class="key-forward" data-bit="0">W</span><span data-bit="2">A</span><span data-bit="1">S</span><span data-bit="3">D</span>
-                <span class="key-jump" data-bit="4">Space</span><span class="key-click" data-bit="7">LMB</span><span class="key-click" data-bit="8">RMB</span></div>
-            </div>
-          </div>
-          <div class="bridge-summaries" aria-label="Bridge summary">
-            <section id="bridge-summary-a"></section>
-            <section id="bridge-summary-b" hidden></section>
-          </div>
           </div>
           <div class="replay-hud">
             <div class="viewport-actions">
-              <button type="button" id="fly">Enable free flight</button>
-              <button type="button" id="fullscreen" aria-pressed="false">Fullscreen</button>
+              <button type="button" id="fly" data-i18n="player.fly"></button>
+              <button type="button" id="fullscreen" aria-pressed="false" data-i18n="player.fullscreen"></button>
             </div>
-            <span id="cursor-hint" class="viewport-status" hidden>Scroll or press 1–9 to select · Click to use · Tab to release cursor</span>
+            <span id="cursor-hint" class="viewport-status" hidden data-i18n="player.cursorHint"></span>
             <span id="fullscreen-status" class="viewport-status" role="status" hidden></span>
-            <div id="hotbar-time" class="hotbar-time" aria-label="Replay time"></div>
-            <div class="hotbar" role="group" aria-label="Replay tools">
-              <button type="button" data-slot="1" title="Skip backward" aria-label="Skip backward"><small>1</small><span aria-hidden="true">◀</span></button>
-              <button type="button" data-slot="2" title="Play" aria-label="Play"><small>2</small><span aria-hidden="true">▶</span></button>
-              <button type="button" data-slot="3" title="Skip forward" aria-label="Skip forward"><small>3</small><span aria-hidden="true">▶</span></button>
-              <button type="button" data-slot="4" title="Change playback speed" aria-label="Change playback speed"><small>4</small><span aria-hidden="true">1×</span></button>
-              <button type="button" data-slot="5" title="View jumps" aria-label="View jumps"><small>5</small><span aria-hidden="true">⚑</span></button>
+            <div id="hotbar-time" class="hotbar-time" aria-label="" data-i18n-attr="aria-label:player.timeAria"></div>
+            <div class="hotbar" role="group" aria-label="" data-i18n-attr="aria-label:player.toolsAria">
+              <button type="button" data-slot="1" data-i18n-attr="title:player.skipBack;aria-label:player.skipBack"><small>1</small><span aria-hidden="true">◀</span></button>
+              <button type="button" data-slot="2" data-i18n-attr="title:player.play;aria-label:player.play"><small>2</small><span aria-hidden="true">▶</span></button>
+              <button type="button" data-slot="3" data-i18n-attr="title:player.skipForward;aria-label:player.skipForward"><small>3</small><span aria-hidden="true">▶</span></button>
+              <button type="button" data-slot="4" data-i18n-attr="title:player.changeSpeed;aria-label:player.changeSpeed"><small>4</small><span aria-hidden="true">1×</span></button>
+              <button type="button" data-slot="5" data-i18n-attr="title:player.viewJumps;aria-label:player.viewJumps"><small>5</small><span aria-hidden="true">⚑</span></button>
               <span class="empty"></span><span class="empty"></span><span class="empty"></span>
-              <button type="button" data-slot="9" title="Exit replay" aria-label="Exit replay"><small>9</small><span aria-hidden="true">⏻</span></button>
+              <button type="button" data-slot="9" data-i18n-attr="title:player.exitReplay;aria-label:player.exitReplay"><small>9</small><span aria-hidden="true">⏻</span></button>
             </div>
           </div>
-          <dialog id="jumps"><form method="dialog"><button>Close</button></form>
-            <h2>Detected jumps</h2><ol id="jump-list"></ol>
+          <dialog id="jumps">
+            <form method="dialog"><button data-i18n="player.close"></button></form>
+            <h2 data-i18n="player.detectedJumps"></h2>
+            <ol id="jump-list"></ol>
           </dialog>
         </div>
         <div class="controls">
-          <button id="play">Play</button><button id="previous" title="Previous tick">−1</button>
-          <button id="next" title="Next tick">+1</button>
-          <input id="seek" type="range" min="0" value="0" step="1" aria-label="Replay position">
+          <button id="play" data-i18n="player.play"></button>
+          <button id="previous" data-i18n-attr="title:player.previousTick">−1</button>
+          <button id="next" data-i18n-attr="title:player.nextTick">+1</button>
+          <input id="seek" type="range" min="0" value="0" step="1" aria-label="" data-i18n-attr="aria-label:player.seekAria">
           <output id="time"></output>
-          <select id="speed" aria-label="Playback speed"><option>.25</option><option>.5</option><option selected>1</option><option>2</option><option>4</option></select>
-          <select id="camera" aria-label="Camera"><option value="orbit">Orbit</option><option value="pov">First person</option><option value="free">Free camera</option></select>
-          <label><input id="loop" type="checkbox"> Loop</label>
-          <button id="loop-a" title="Set loop start at the current tick">A</button>
-          <button id="loop-b" title="Set loop end at the current tick">B</button>
+          <select id="speed" aria-label="" data-i18n-attr="aria-label:player.speedAria">
+            <option>.25</option><option>.5</option><option selected>1</option><option>2</option><option>4</option>
+          </select>
+          <select id="camera" aria-label="" data-i18n-attr="aria-label:player.cameraAria">
+            <option value="orbit" data-i18n="player.cameraOrbit"></option>
+            <option value="pov" data-i18n="player.cameraPov"></option>
+            <option value="free" data-i18n="player.cameraFree"></option>
+          </select>
+          <label><input id="loop" type="checkbox"> <span data-i18n="player.loop"></span></label>
+          <button id="loop-a" data-i18n-attr="title:player.loopStart">A</button>
+          <button id="loop-b" data-i18n-attr="title:player.loopEnd">B</button>
         </div>
-        <p class="hint">In free flight, look around with the mouse and move with WASD or ZQSD. Press Space to rise, Shift to descend, and Ctrl to fly faster. Press Tab or E to release the cursor. Select a tool with the mouse wheel or keys 1–9, then click or press Enter to use it. Click the player to enter first-person view. Press Shift to return to the free camera.</p>
+        <p class="hint" data-i18n="player.controlsHint"></p>
         <output id="telemetry"></output>
-        <section class="comparison" aria-label="Compare replays">
-          <label>Open replay B for comparison <input id="reference-file" type="file" accept=".btreplay"></label>
-          <button type="button" id="remove-reference" hidden>Remove replay B</button>
+        <section class="comparison" aria-label="" data-i18n-attr="aria-label:comparison.sectionAria">
+          <label><span data-i18n="comparison.openB"></span> <input id="reference-file" type="file" accept=".btreplay"></label>
+          <button type="button" id="remove-reference" hidden data-i18n="comparison.removeB"></button>
           <p id="reference-status" role="status"></p>
           <div id="comparison-results" hidden>
-            <p><span class="replay-a">A · World and block placements</span> <span class="replay-b">B · Reference player</span></p>
-            <label><input id="align-reference" type="checkbox" checked> Align starting positions and directions</label>
+            <p><span class="replay-a" data-i18n="comparison.headingA"></span> <span class="replay-b" data-i18n="comparison.headingB"></span></p>
+            <label><input id="align-reference" type="checkbox" checked> <span data-i18n="comparison.align"></span></label>
             <p id="comparison-summary"></p>
-            <table><thead><tr><th scope="col">Current tick data</th><th scope="col">A</th><th scope="col">B</th></tr></thead>
-              <tbody id="comparison-data"></tbody></table>
+            <table>
+              <thead><tr><th scope="col" data-i18n="comparison.currentTick"></th><th scope="col">A</th><th scope="col">B</th></tr></thead>
+              <tbody id="comparison-data"></tbody>
+            </table>
             <output id="comparison-distance"></output>
-            <details><summary>Compare jumps</summary>
-              <p class="hint">Momentum is the three decimal digits of Z at takeoff. CPS, key presses, yaw, and pitch are sampled at takeoff.</p>
+            <details>
+              <summary data-i18n="comparison.jumpDetails"></summary>
+              <p class="hint" data-i18n="comparison.jumpHint"></p>
               <div class="jump-table">
-                <table><thead><tr><th scope="col">Jump</th><th scope="col">A time</th><th scope="col">B time</th><th scope="col">Time difference B − A</th>
-                  <th scope="col">Momentum (Z)</th><th scope="col">CPS (L / R / M)</th><th scope="col">Yaw / pitch at takeoff</th><th scope="col">Keys at takeoff</th></tr></thead>
-                  <tbody id="comparison-jumps"></tbody></table>
+                <table>
+                  <thead><tr>
+                    <th scope="col" data-i18n="comparison.col.jump"></th>
+                    <th scope="col" data-i18n="comparison.col.aTime"></th>
+                    <th scope="col" data-i18n="comparison.col.bTime"></th>
+                    <th scope="col" data-i18n="comparison.col.diff"></th>
+                    <th scope="col" data-i18n="comparison.col.momentum"></th>
+                    <th scope="col" data-i18n="comparison.col.cps"></th>
+                    <th scope="col" data-i18n="comparison.col.yawPitch"></th>
+                    <th scope="col" data-i18n="comparison.col.keys"></th>
+                  </tr></thead>
+                  <tbody id="comparison-jumps"></tbody>
+                </table>
               </div>
-              <p id="no-comparison-jumps" hidden>No jumps detected in either replay.</p>
-              <div class="jump-chart-legend"><span class="replay-a">Replay A · solid</span><span class="replay-b">Replay B · dashed</span></div>
+              <p id="no-comparison-jumps" hidden data-i18n="comparison.noJumps"></p>
+              <div class="jump-chart-legend"><span class="replay-a" data-i18n="comparison.legendA"></span><span class="replay-b" data-i18n="comparison.legendB"></span></div>
               <div class="jump-charts">
-                <figure><figcaption>Momentum by jump</figcaption><div id="momentum-chart"></div></figure>
-                <figure><figcaption>CPS by jump</figcaption>
-                  <label>Mouse button <select id="cps-button"><option value="0">Left click</option><option value="1" selected>Right click</option><option value="2">Middle click</option></select></label>
+                <figure><figcaption data-i18n="comparison.momentumChart"></figcaption><div id="momentum-chart"></div></figure>
+                <figure>
+                  <figcaption data-i18n="comparison.cpsChart"></figcaption>
+                  <label><span data-i18n="comparison.mouseButton"></span> <select id="cps-button"><option value="0" data-i18n="comparison.cps.left"></option><option value="1" selected data-i18n="comparison.cps.right"></option><option value="2" data-i18n="comparison.cps.middle"></option></select></label>
                   <div id="cps-chart"></div>
                 </figure>
               </div>
             </details>
           </div>
         </section>
-        <div class="share"><label id="consentLabel"><input id="consent" type="checkbox"> Anyone with the link can access this file. To publish an anonymized replay, use the sharing option in the mod's replay details.</label>
-          <button id="publish" disabled aria-describedby="publish-status">Publish replay</button><a id="link" hidden></a>
-          <p id="publish-status" role="status" hidden></p></div>
+        <div class="share">
+          <label id="consentLabel"><input id="consent" type="checkbox"> <span data-i18n="share.consent"></span></label>
+          <button id="publish" disabled aria-describedby="publish-status" data-i18n="share.publish"></button>
+          <a id="link" hidden></a>
+          <p id="publish-status" role="status" hidden></p>
+        </div>
       </div>
     </section>
   </main>
-  <footer><a class="brand" href="/" aria-label="BridgeTap home"><img src="/bridgetap-logo.png" alt="" width="40" height="40">Bridge<span>Tap</span></a><p>Built for the next jump.</p><a href="https://github.com/sgggnnn/bridgetap">Open source <span aria-hidden="true">↗</span></a></footer>
+  <footer>
+    <a class="brand" href="/" aria-label="" data-i18n-attr="aria-label:common.home"><img src="/bridgetap-logo.png" alt="" width="40" height="40">Bridge<span>Tap</span></a>
+    <p data-i18n="footer.tagline"></p>
+    <a href="https://github.com/sgggnnn/bridgetap"><span data-i18n="footer.openSource"></span> <span aria-hidden="true">↗</span></a>
+  </footer>
+  <aside id="feature-drawer" class="card-drawer" role="dialog" aria-modal="false" aria-labelledby="drawer-title" hidden>
+    <div class="card-drawer-header">
+      <div><p class="eyebrow" data-i18n="drawer.kicker"></p><h2 id="drawer-title"></h2></div>
+      <button type="button" class="card-drawer-close" aria-label="" data-i18n-attr="aria-label:drawer.close">×</button>
+    </div>
+    <p id="drawer-body"></p>
+    <ul id="drawer-points"></ul>
+    <a class="drawer-link" href="/replay"><span data-i18n="drawer.openReplay"></span> <span aria-hidden="true">→</span></a>
+  </aside>
 </body>
 </html>

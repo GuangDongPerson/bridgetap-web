@@ -1,3 +1,5 @@
+import {t} from './i18n.js';
+
 export function takeoffs(frames) {
   return frames.flatMap((f, i) => i && frames[i - 1].ground && !f.ground && f.y > frames[i - 1].y ? [i] : []);
 }
@@ -23,16 +25,20 @@ export function compareRows(a, b, tick) {
       index,
       ...(axes.map(axis => frame[axis].toFixed(3))),
       frame.yaw.toFixed(2) + '° / ' + frame.pitch.toFixed(2) + '°',
-      Math.hypot(velocity[0], velocity[2]).toFixed(3) + (sample.velocity ? '' : ' (estimated)'),
-      frame.ground ? 'On ground' : 'In the air',
-      frame.sneak ? 'Yes' : 'No',
-      sample.inputs ? ['↑', '↓', '←', '→', 'Jump', 'Sneaking', 'Sprint', 'LMB', 'RMB', 'MMB']
-        .filter((_, bit) => inputs & (1 << bit)).join(' ') || 'None' : 'Not recorded'
+      sample.velocity ? Math.hypot(velocity[0], velocity[2]).toFixed(3)
+        : t('comparison.estimated', {value: Math.hypot(velocity[0], velocity[2]).toFixed(3)}),
+      t(frame.ground ? 'comparison.ground' : 'comparison.air'),
+      t(frame.sneak ? 'comparison.yes' : 'comparison.no'),
+      sample.inputs ? ['player.inputs.up', 'player.inputs.down', 'player.inputs.left', 'player.inputs.right',
+        'player.inputs.jump', 'player.inputs.sneaking', 'player.inputs.sprint',
+        'keys.lmb', 'keys.rmb', 'player.inputs.mmb'].map(key => t(key))
+        .filter((_, bit) => inputs & (1 << bit)).join(' ') || t('comparison.none') : t('comparison.notRecorded')
     ];
   };
   const valuesA = values(a), valuesB = values(b);
-  return ['Tick', 'X', 'Y', 'Z', 'Yaw / pitch', 'Horizontal speed (blocks/tick)',
-    'State', 'Sneaking', 'Inputs'].map((label, index) => [label, valuesA[index], valuesB[index]]);
+  return [t('comparison.row.tick'), 'X', 'Y', 'Z', t('comparison.row.yawPitch'), t('comparison.row.speed'),
+    t('comparison.row.state'), t('comparison.row.sneaking'), t('comparison.row.inputs')]
+    .map((label, index) => [label, valuesA[index], valuesB[index]]);
 
 }
 
@@ -52,7 +58,8 @@ export function jumpSamples(replay) {
       yaw: frame.yaw,
       pitch: frame.pitch,
       cps: inputs?.slice(6, 9),
-      keys: inputs && ['W', 'S', 'A', 'D', 'Space', 'Sneak', 'Sprint', 'LMB', 'RMB', 'MMB']
+      keys: inputs && ['W', 'S', 'A', 'D', t('keys.space'), t('player.inputs.sneak'), t('player.inputs.sprint'),
+        t('keys.lmb'), t('keys.rmb'), t('player.inputs.mmb')]
         .filter((_, bit) => mask & (1 << bit))
     };
   });

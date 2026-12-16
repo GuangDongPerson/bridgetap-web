@@ -1,7 +1,8 @@
 import {jumpSamples} from './comparison.js';
+import {t} from './i18n.js';
 
 const missing = '—';
-const seconds = tick => (tick / 20).toFixed(2) + ' s';
+const seconds = tick => t('unit.seconds', {value: (tick / 20).toFixed(2)});
 const digits = value => String(value).padStart(3, '0');
 const svgNS = 'http://www.w3.org/2000/svg';
 
@@ -15,7 +16,7 @@ function svgNode(name, attributes = {}, text) {
 function drawChart(root, series, label, ceiling, format) {
   const count = Math.max(...series.map(values => values.length));
   if (!series.some(values => values.some(value => value != null))) {
-    root.textContent = 'No recorded data for this chart.';
+    root.textContent = t('jumpChart.noData');
     return;
   }
   const width = 500, height = 205, left = 43, top = 14, right = 482, bottom = 161;
@@ -33,7 +34,7 @@ function drawChart(root, series, label, ceiling, format) {
       chart.append(svgNode('text', {x:x(i), y:180, 'text-anchor':'middle'}, i + 1));
     }
   }
-  chart.append(svgNode('text', {x: (left + right) / 2, y:200, 'text-anchor':'middle'}, 'Jump number'));
+  chart.append(svgNode('text', {x: (left + right) / 2, y:200, 'text-anchor':'middle'}, t('jumpChart.jumpNumber')));
   series.forEach((values, run) => {
     let path = '', connected = false;
     const points = [];
@@ -44,7 +45,11 @@ function drawChart(root, series, label, ceiling, format) {
       connected = true;
       if (count <= 100) {
         const point = svgNode('circle', {cx:x(i), cy:y(value), r:run === 0 ? 4 : 2.5, class:'jump-chart-' + key});
-        point.append(svgNode('title', {}, key.toUpperCase() + ' · Jump ' + (i + 1) + ': ' + format(value)));
+        point.append(svgNode('title', {}, t('jumpChart.tooltip', {
+          run: key.toUpperCase(),
+          jump: i + 1,
+          value: format(value)
+        })));
         points.push(point);
       }
     });
@@ -55,7 +60,10 @@ function drawChart(root, series, label, ceiling, format) {
 
 function jumpRows(a, b) {
   function pair(first, second, render) {
-    return 'A: ' + (first == null ? missing : render(first)) + '\nB: ' + (second == null ? missing : render(second));
+    return t('jumpChart.pair', {
+      a: first == null ? missing : render(first),
+      b: second == null ? missing : render(second)
+    });
   }
   return Array.from({length: Math.max(a.length, b.length)}, (_, i) => {
     const first = a[i], second = b[i];
@@ -67,7 +75,7 @@ function jumpRows(a, b) {
       pair(first?.momentum, second?.momentum, digits),
       pair(first?.cps, second?.cps, cps => cps.join(' / ')),
       pair(first, second, jump => jump.yaw.toFixed(2) + '° / ' + jump.pitch.toFixed(2) + '°'),
-      pair(first?.keys, second?.keys, keys => keys.join(' + ') || 'None')
+      pair(first?.keys, second?.keys, keys => keys.join(' + ') || t('comparison.none'))
     ];
   });
 }
@@ -78,13 +86,14 @@ export function renderJumpComparison(replayA, replayB, renderRows) {
   renderRows(document.getElementById('comparison-jumps'), rows);
   document.getElementById('no-comparison-jumps').hidden = rows.length > 0;
   drawChart(document.getElementById('momentum-chart'), [a, b].map(run => run.map(jump => jump.momentum)),
-    'Momentum by jump: replay A and replay B', 1000, value => value === 1000 ? '1.000' : '.' + digits(value));
+    t('jumpChart.momentumAria'), 1000, value => value === 1000 ? '1.000' : '.' + digits(value));
   const button = document.getElementById('cps-button');
   const paintCps = () => {
     const series = [a, b].map(run => run.map(jump => jump.cps?.[Number(button.value)]));
     const max = Math.max(0, ...series.flatMap(run => run.filter(value => value != null)));
-    drawChart(document.getElementById('cps-chart'), series, button.selectedOptions[0].textContent +
-      ' CPS by jump: replay A and replay B', Math.max(4, Math.ceil(max / 4) * 4), String);
+    const buttonLabel = t(['comparison.cps.left', 'comparison.cps.right', 'comparison.cps.middle'][Number(button.value)]);
+    drawChart(document.getElementById('cps-chart'), series, t('jumpChart.cpsAria', {button: buttonLabel}),
+      Math.max(4, Math.ceil(max / 4) * 4), String);
   };
   button.onchange = paintCps;
   paintCps();

@@ -8,7 +8,7 @@ async function inflate(bytes, format, limit) {
     for (;;) {
       const {done, value} = await reader.read();
       if (done) return output.subarray(0, length);
-      if (length + value.length > limit) throw new Error('Replay is too large.');
+      if (length + value.length > limit) throw new Error('error.tooLarge');
       output.set(value, length);
       length += value.length;
     }
@@ -18,38 +18,38 @@ async function inflate(bytes, format, limit) {
 }
 
 export async function decodeReplay(bytes) {
-  if (bytes.length > 10 * MiB) throw new Error('Replay archives must be 10 MiB or smaller.');
+  if (bytes.length > 10 * MiB) throw new Error('replay.fileTooLarge');
   const zip = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const u16 = at => zip.getUint16(at, true);
   const u32 = at => zip.getUint32(at, true);
   let end = bytes.length - 22;
   while (end >= Math.max(0, bytes.length - 65557) &&
     (u32(end) !== 0x06054b50 || end + 22 + u16(end + 20) !== bytes.length)) end--;
-  if (end < Math.max(0, bytes.length - 65557)) throw new Error('Invalid .btreplay archive.');
+  if (end < Math.max(0, bytes.length - 65557)) throw new Error('error.invalidArchive');
   let entry = u32(end + 16);
   const count = u16(end + 10);
-  if (count < 1 || count > 2) throw new Error('Invalid .btreplay archive.');
+  if (count < 1 || count > 2) throw new Error('error.invalidArchive');
   let recording, metadata;
   for (let i = 0; i < count; i++) {
-    if (u32(entry) !== 0x02014b50) throw new Error('Invalid ZIP archive.');
+    if (u32(entry) !== 0x02014b50) throw new Error('error.invalidZip');
     const nameSize = u16(entry + 28);
     const name = new TextDecoder().decode(bytes.subarray(entry + 46, entry + 46 + nameSize));
     const isRecording = name === 'recording.btr';
-    if (!isRecording && name !== 'metadata.properties') throw new Error('Unknown ZIP entry.');
+    if (!isRecording && name !== 'metadata.properties') throw new Error('error.unknownZipEntry');
     const limit = isRecording ? 8 * MiB : MiB;
     const local = u32(entry + 42), size = u32(entry + 20), method = u16(entry + 10);
     if ((isRecording ? recording : metadata) || u32(local) !== 0x04034b50 || size > 10 * MiB ||
-        u32(entry + 24) > limit || ![0, 8].includes(method)) throw new Error('Invalid ZIP entry.');
+        u32(entry + 24) > limit || ![0, 8].includes(method)) throw new Error('error.invalidZipEntry');
     const start = local + 30 + u16(local + 26) + u16(local + 28);
-    if (start + size > bytes.length) throw new Error('Truncated archive.');
+    if (start + size > bytes.length) throw new Error('error.truncatedArchive');
     const data = bytes.subarray(start, start + size);
     const decoded = method === 8 ? await inflate(data, 'deflate-raw', limit) : data;
-    if (decoded.length !== u32(entry + 24)) throw new Error('Truncated ZIP entry.');
+    if (decoded.length !== u32(entry + 24)) throw new Error('error.truncatedEntry');
     if (isRecording) recording = decoded;
     else metadata = decoded;
     entry += 46 + nameSize + u16(entry + 30) + u16(entry + 32);
   }
-  if (!recording) throw new Error('Recording is missing.');
+  if (!recording) throw new Error('error.missingRecording');
   const replay = readRecording(await inflate(recording, 'gzip', 16 * MiB));
   return {...replay, summary: readSummary(metadata)};
 }
@@ -91,11 +91,11 @@ function readRecording(bytes) {
       if (first < 128) value += String.fromCharCode(first);
       else {
         const count = first < 224 ? 1 : 2;
-        if (offset + count > end || first >= 240) throw new Error('Invalid replay text.');
+        if (offset + count > end || first >= 240) throw new Error('error.invalidReplayText');
         let code = first & (count === 1 ? 31 : 15);
         for (let i = 0; i < count; i++) {
           const next = view.getUint8(offset++);
-          if ((next & 192) !== 128) throw new Error('Invalid replay text.');
+          if ((next & 192) !== 128) throw new Error('error.invalidReplayText');
           code = (code << 6) | (next & 63);
         }
         value += String.fromCharCode(code);
@@ -103,10 +103,10 @@ function readRecording(bytes) {
     }
     return value;
   };
-  if (int() !== 0x42545250) throw new Error('Invalid BridgeTap header.');
+  if (int() !== 0x42545250) throw new Error('error.invalidHeader');
   const version = int(), truncated = bool(), frameCount = int(), blockCount = int();
   if (version < 1 || version > 7 || frameCount < 1 || frameCount > 12000 ||
-      blockCount < 0 || blockCount > 48000) throw new Error('Unsupported BridgeTap format.');
+      blockCount < 0 || blockCount > 48000) throw new Error('error.unsupportedFormat');
   const legacyPhase = version >= 4 && bool() && version < 5;
   let identity = {};
   if (version >= 2) {
@@ -119,19 +119,19 @@ function readRecording(bytes) {
     const yaw = version >= 2 ? float() : 0, pitch = version >= 2 ? float() : 0;
     const frame = {x, y, z, yaw, pitch};
     if (!Object.values(frame).every(Number.isFinite) || Math.abs(x) > 30000000 ||
-        Math.abs(z) > 30000000 || Math.abs(y) > 4096) throw new Error('Invalid position.');
+        Math.abs(z) > 30000000 || Math.abs(y) > 4096) throw new Error('error.invalidPosition');
     if (version >= 2) {
       frame.head = float(); frame.body = float(); frame.sneak = bool(); frame.ground = bool();
       frame.swing = float(); frame.walk = float(); frame.progress = float();
       frame.item = int(); frame.damage = int();
       if (![frame.head, frame.body, frame.swing, frame.walk, frame.progress].every(Number.isFinite)) {
-        throw new Error('Invalid animation.');
+        throw new Error('error.invalidAnimation');
       }
     }
     if (version >= 3 && bool()) {
       frame.inputs = Array.from({length: 9}, int);
       frame.velocity = Array.from({length: 3}, double);
-      if (!frame.velocity.every(Number.isFinite)) throw new Error('Invalid velocity.');
+      if (!frame.velocity.every(Number.isFinite)) throw new Error('error.invalidVelocity');
     }
     return frame;
   });
@@ -140,21 +140,21 @@ function readRecording(bytes) {
     const placed = version >= 4 ? bool() : tick > 0;
     if (Math.abs(x) > 30000000 || Math.abs(z) > 30000000 || y < 0 || y > 255 ||
         id < 0 || id > 4095 || meta < 0 || meta > 15 || tick < 0 || tick >= frameCount) {
-      throw new Error('Invalid block.');
+      throw new Error('error.invalidBlock');
     }
     return {x, y, z, id, meta, tick: legacyPhase && placed ? Math.max(0, tick - 1) : tick, placed};
   });
   if (version >= 6) {
     offset += 16;
     const biomes = int();
-    if (biomes < 0 || biomes > 2048) throw new Error('Invalid biome data.');
+    if (biomes < 0 || biomes > 2048) throw new Error('error.invalidBiome');
     offset += biomes * 264;
     if (version === 6) {
       const messages = int();
-      if (messages < 0 || messages > 256) throw new Error('Invalid chat data.');
+      if (messages < 0 || messages > 256) throw new Error('error.invalidChat');
       for (let i = 0; i < messages; i++) { offset += 8; readString(); }
     }
   }
-  if (offset !== bytes.length) throw new Error('Invalid replay length.');
+  if (offset !== bytes.length) throw new Error('error.invalidReplayLength');
   return {frames, blocks, truncated, version, legacyPhase, identity};
 }

@@ -7,11 +7,12 @@ import {createSkin} from './replay-skin.js';
 import {createBridgeOverlay} from './bridge-summary.js';
 import {renderJumpComparison} from './jump-comparison.js';
 import {compareRows, momentum, quarterTurn, takeoffs} from './comparison.js';
+import {onLocaleChange, t} from './i18n.js';
 const radians = Math.PI / 180;
 const byId = id => document.getElementById(id);
 const mix = THREE.MathUtils.lerp;
 const coords = frame => ['x', 'y', 'z'].map(axis => axis.toUpperCase() + ' ' + frame[axis].toFixed(3)).join('  ·  ');
-const angles = frame => 'Yaw ' + frame.yaw.toFixed(2) + '° · Pitch ' + frame.pitch.toFixed(2) + '°';
+const angles = frame => t('player.coordsAngles', {yaw: frame.yaw.toFixed(2), pitch: frame.pitch.toFixed(2)});
 const angle = (a, b, t) => a + THREE.MathUtils.euclideanModulo(b - a + 180, 360) * t - 180 * t;
 
 export function createPlayer(recording) {
@@ -122,23 +123,26 @@ export function createPlayer(recording) {
   speed.value = '1';
   speed.onchange = updateSpeed;
   updateSpeed();
-  function openJumps() {
-    if (free.isLocked) free.unlock();
-    setPlaying(false);
+  function renderJumpList() {
     const list = byId('jump-list');
     list.replaceChildren();
     takeoffs(frames).forEach(i => {
       const item = document.createElement('li'), button = document.createElement('button');
-      button.textContent = (i / 20).toFixed(2) + ' s · tick ' + i;
+      button.textContent = t('player.jumpItem', {time: (i / 20).toFixed(2), tick: i});
       button.onclick = () => { tick = i; jumps.close(); };
       item.append(button);
       list.append(item);
     });
     if (!list.children.length) {
       const item = document.createElement('li');
-      item.textContent = 'No jumps detected in this recording.';
+      item.textContent = t('player.noJumps');
       list.append(item);
     }
+  }
+  function openJumps() {
+    if (free.isLocked) free.unlock();
+    setPlaying(false);
+    renderJumpList();
     jumps.showModal();
   }
   let focusToolbar = false;
@@ -239,9 +243,10 @@ export function createPlayer(recording) {
   setMode();
   function setPlaying(value) {
     playing = value;
-    play.textContent = playing ? 'Pause' : tick >= last ? 'Replay' : 'Play';
+    play.textContent = t(playing ? 'player.pause' : tick >= last ? 'player.replay' : 'player.play');
     tools[1].querySelector('span').textContent = playing ? 'Ⅱ' : tick >= last ? '↻' : '▶';
     tools[1].setAttribute('aria-label', play.textContent);
+    tools[1].setAttribute('title', play.textContent);
   }
   setPlaying(false);
   play.onclick = toggle;
@@ -259,7 +264,10 @@ export function createPlayer(recording) {
   let displayed = -1;
   let loopStart = 0, loopEnd = last;
   const a = byId("loop-a"), b = byId("loop-b");
-  const updateLoop = () => { a.textContent = "A · " + loopStart; b.textContent = "B · " + loopEnd; };
+  const updateLoop = () => {
+    a.textContent = t('player.loopA', {tick: loopStart});
+    b.textContent = t('player.loopB', {tick: loopEnd});
+  };
   a.onclick = () => { loopStart = Math.min(Math.floor(tick), Math.max(0, last - 1)); if (loopEnd <= loopStart) loopEnd = last; updateLoop(); };
   b.onclick = () => { loopEnd = Math.min(last, Math.max(Math.floor(tick), loopStart + 1)); updateLoop(); };
   byId("loop").checked = false;
@@ -314,7 +322,8 @@ export function createPlayer(recording) {
       refresh = false;
       blockScene.update(index);
       seek.value = index;
-      const time = (index / 20).toFixed(2) + ' s / ' + (last / 20).toFixed(2) + ' s';
+      const time = t('unit.seconds', {value: (index / 20).toFixed(2)}) + ' / ' +
+        t('unit.seconds', {value: (last / 20).toFixed(2)});
       byId('time').textContent = byId('hotbar-time').textContent = time;
       coordsA.textContent = coords(frame);
       anglesA.textContent = angles(frame);
@@ -323,10 +332,13 @@ export function createPlayer(recording) {
       updateTag(mainGhost, recording, index);
       const sample = legacyPhase ? next : frame;
       const velocity = sample.velocity?.map(n => n.toFixed(3)).join(' / ');
-      const active = ['↑', '↓', '←', '→', 'Jump', 'Sneak', 'Sprint', 'LMB', 'RMB', 'MMB']
+      const active = ['player.inputs.up', 'player.inputs.down', 'player.inputs.left', 'player.inputs.right',
+        'player.inputs.jump', 'player.inputs.sneak', 'player.inputs.sprint', 'keys.lmb', 'keys.rmb', 'player.inputs.mmb']
+        .map(key => t(key))
         .filter((_, bit) => ((sample.inputs?.[0] ?? 0) | (sample.inputs?.[1] ?? 0)) & (1 << bit));
-      byId('telemetry').textContent = 'Tick ' + index + ' · ' + coordsA.textContent +
-        (velocity ? ' · Velocity ' + velocity + ' · ' + (active.join(' ') || 'No inputs') : '');
+      byId('telemetry').textContent = t('player.tick') + ' ' + index + ' · ' + coordsA.textContent +
+        (velocity ? ' · ' + t('player.velocity') + ' ' + velocity + ' · ' +
+          (active.join(' ') || t('player.noInputs')) : '');
       renderKeys('a', sample);
       if (reference) {
         const sampleB = reference.frames[Math.min(index + Number(reference.legacyPhase), reference.frames.length - 1)];
@@ -336,7 +348,9 @@ export function createPlayer(recording) {
         coordsB.textContent = coords(frameB);
         anglesB.textContent = angles(frameB);
         renderRows(byId('comparison-data'), compareRows(recording, reference, index));
-        byId('comparison-distance').textContent = 'Distance between players: ' + position.distanceTo(refPosition).toFixed(2) + ' blocks';
+        byId('comparison-distance').textContent = t('player.distance', {
+          distance: position.distanceTo(refPosition).toFixed(2)
+        });
       }
       displayed = index;
     }
@@ -359,6 +373,14 @@ export function createPlayer(recording) {
       return row;
     }));
   }
+  function updateComparisonCopy() {
+    if (!reference) return;
+    const sec = value => value === undefined ? '—' : t('unit.seconds', {value: (value / 20).toFixed(2)});
+    byId('comparison-summary').textContent = t('player.comparisonSummary', {
+      a: sec(frames.length - 1),
+      b: sec(reference.frames.length - 1)
+    });
+  }
   function setReference(data) {
     reference = data;
     summaryB.hidden = !data;
@@ -377,14 +399,12 @@ export function createPlayer(recording) {
     refresh = true;
     if (!data) return;
     turn = quarterTurn(frames, data.frames);
-    const sec = t => t === undefined ? '—' : (t / 20).toFixed(2) + ' s';
-    byId('comparison-summary').textContent = 'A : ' + sec(frames.length - 1) + ' · B : ' +
-      sec(data.frames.length - 1) + ' · The shorter replay holds its last pose.';
+    updateComparisonCopy();
     renderJumpComparison(recording, data, renderRows);
   }
   function updateTag(model, data, index) {
     const previous = model.jumps.findLast(tick => tick <= index);
-    const name = data.identity?.name || 'Player ' + model.key.toUpperCase();
+    const name = data.identity?.name || t(model.key === 'a' ? 'player.playerA' : 'player.playerB');
     model.tag.textContent = name;
     if (previous !== undefined) {
       const fraction = momentum(data.frames[previous].z);
@@ -411,9 +431,21 @@ export function createPlayer(recording) {
       key.classList.toggle('pressed', Boolean(mask & (1 << Number(key.dataset.bit))));
     });
   }
+  const stopLocaleListener = onLocaleChange(() => {
+    paintSummaryA = createBridgeOverlay(summaryA, recording, reference ? 'A · ' : '');
+    paintSummaryB = reference ? createBridgeOverlay(summaryB, reference, 'B · ') : undefined;
+    refresh = true;
+    updateSpeed();
+    updateLoop();
+    setPlaying(playing);
+    renderJumpList();
+    updateComparisonCopy();
+    if (reference) renderJumpComparison(recording, reference, renderRows);
+  });
   animation = requestAnimationFrame(draw);
   return {setReference, dispose() {
     cancelAnimationFrame(animation);
+    stopLocaleListener();
     resize.disconnect();
     window.removeEventListener('keydown', keyDown);
     window.removeEventListener('keyup', keyUp);
