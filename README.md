@@ -27,6 +27,9 @@ namespace `bridgetap-replays`.
    platform-side SPA fallback; Discordbot requests go directly to the native preview handler.
 4. Each replay is split into chunks no larger than 1.5 MiB (EdgeKV's per-value limit is 1.8 MiB).
    The small manifest is written last, so a reader cannot observe a partial upload.
+5. A sharded upload-order queue tracks occupied bytes. Before a new upload would exceed 950 MiB,
+   complete old replays (manifest, all chunks, and queue record) are deleted oldest-first, leaving
+   headroom before EdgeKV's 1 GiB namespace limit.
 
 Published replays get a URL at `/replay/<id>`. Anyone with the link can watch the replay. The API accepts `.btreplay` archives up to 4 MiB.
 
