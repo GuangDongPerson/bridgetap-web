@@ -7,7 +7,12 @@ const resources = {
 };
 
 export function requestLocale(request) {
-  const header = String(request.headers?.['accept-language'] ?? '');
+  const headers = request?.headers;
+  const header = String(
+    typeof headers?.get === 'function'
+      ? headers.get('accept-language') ?? ''
+      : headers?.['accept-language'] ?? ''
+  );
   for (const part of header.split(',')) {
     const language = part.trim().split(';')[0].toLowerCase();
     if (language === 'zh' || language.startsWith('zh-')) return 'zh-CN';

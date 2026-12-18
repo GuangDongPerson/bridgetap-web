@@ -1,3 +1,7 @@
-import {handler} from '../publish.js';
+import {handleReplay} from '../publish.js';
 
-export default handler;
+export default {
+  fetch(request) {
+    return handleReplay(request);
+  },
+};
