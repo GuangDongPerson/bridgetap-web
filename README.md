@@ -22,7 +22,9 @@ namespace `bridgetap-replays`.
 1. In ESA Console → KV 存储, create one namespace named `bridgetap-replays`.
 2. No OSS bucket, RAM user, AccessKey, or secret is required.
 3. `edge/api.js` is the single EdgeRoutine entry configured by `esa.jsonc`. It handles
-   `/api/replay` and `/api/replay-preview` directly and never proxies to another service.
+   `/api/replay` and `/api/replay-preview` directly and never proxies to another service. Public
+   `/replay/<uuid>` links redirect into the static homepage query route so they work without a
+   platform-side SPA fallback; Discordbot requests go directly to the native preview handler.
 4. Each replay is split into chunks no larger than 1.5 MiB (EdgeKV's per-value limit is 1.8 MiB).
    The small manifest is written last, so a reader cannot observe a partial upload.
 

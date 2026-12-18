@@ -2,7 +2,12 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "entry": "./edge/api.js",
-  "edgeFunctionFirst": ["/api/replay", "/api/replay-preview"],
+  "edgeFunctionFirst": [
+    "/api/replay",
+    "/api/replay-preview",
+    "/replay",
+    "/replay/*"
+  ],
   "assets": {
     "directory": "./dist",
     "notFoundStrategy": "singlePageApplication"

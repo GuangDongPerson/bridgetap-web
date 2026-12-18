@@ -11,10 +11,12 @@ const messageError = (error, fallbackKey, variables = {}) =>
 const MAX_PUBLISH_SIZE = 4 * 1024 ** 2;
 const REPLAY_ID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const route = location.pathname.match(/^\/replay(?:\/([a-f0-9-]{36}))?\/?$/);
-if (route) {
+const queryReplay = new URLSearchParams(location.search).get('replay');
+const replayId = route ? route[1] : REPLAY_ID.test(queryReplay ?? '') ? queryReplay : null;
+if (route || replayId) {
   byId('home').hidden = true;
   byId('replay').hidden = false;
-  setup(route[1]);
+  setup(replayId);
 }
 
 async function setup(id) {
