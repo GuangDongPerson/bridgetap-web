@@ -1,10 +1,10 @@
 import {randomUUID} from 'node:crypto';
 
 import {decodeReplay} from './replay.js';
-import {createReplayStore} from './replay-store.js';
+import {createReplayStore, MAX_REPLAY_BYTES} from './replay-store.js';
 import {requestLocale, serverT} from './server-i18n.js';
 
-export const MAX_REPLAY_BYTES = 4 * 1024 ** 2;
+export {MAX_REPLAY_BYTES};
 export const REPLAY_ID_PATTERN = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 function jsonResponse(value, status, locale) {
@@ -38,7 +38,7 @@ function emptyResponse(status, headers = {}) {
 
 /**
  * ESA Pages region function for publishing and reading replays.
- * Storage is private Alibaba Cloud OSS; browsers talk only to this same-origin API.
+ * Storage is ESA EdgeKV; browsers talk only to this same-origin API.
  */
 export async function handleReplay(request, options = {}) {
   const locale = requestLocale(request);

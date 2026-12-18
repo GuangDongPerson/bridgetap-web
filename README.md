@@ -4,7 +4,7 @@ Website for the [BridgeTap mod](https://github.com/sgggnnn/bridgetap) for Minecr
 
 ## Run locally
 
-With Node.js 24:
+With Node.js 22:
 
 ```sh
 npm ci
@@ -16,40 +16,23 @@ Open `/replay` to watch a local file. Run `npm run build` to build the site into
 ## Deploy on ESA Functions & Pages
 
 The site and replay API run natively on Alibaba Cloud ESA Functions & Pages. The `api/`
-directory is packaged as region functions; `publish.js` and `replay-store.js` store private replay
-objects in Alibaba Cloud OSS.
+and `edge/api.js` files share the same native handlers. Replay bytes are stored in ESA EdgeKV,
+namespace `bridgetap-replays`.
 
-1. Create a private OSS bucket in the mainland region you want to use for storage.
-2. Create a RAM user with `oss:PutObject` and `oss:GetObject` access limited to the
-   `<prefix>/*` object path of that bucket. Do not use the root account AccessKey.
-3. Configure these ESA Functions & Pages environment variables as **secrets**:
-
-   ```text
-   ALIYUN_OSS_REGION=oss-cn-hangzhou
-   ALIYUN_OSS_BUCKET=your-private-bucket
-   ALIYUN_OSS_ACCESS_KEY_ID=...
-   ALIYUN_OSS_ACCESS_KEY_SECRET=...
-   ALIYUN_OSS_PREFIX=replays
-   ```
-
-   `ALIYUN_OSS_REGION` may also be supplied as `cn-hangzhou`; it is normalized to
-   `oss-cn-hangzhou`. `ALIYUN_OSS_ENDPOINT` is optional and is useful when the region function
-   should use a custom or internal OSS endpoint.
-
-4. Import this repository into ESA Functions & Pages or deploy with `esa-cli`. The repository uses
-   `npm ci` and `npm run build`; static output is `dist/`, and `/api/replay` is the file-based
-   region function at `api/replay.js`.
-
-The browser never talks to OSS directly. The region function uses signed server-side OSS REST
-requests, so OSS CORS is not required.
+1. In ESA Console → KV 存储, create one namespace named `bridgetap-replays`.
+2. No OSS bucket, RAM user, AccessKey, or secret is required.
+3. `edge/api.js` is the single EdgeRoutine entry configured by `esa.jsonc`. It handles
+   `/api/replay` and `/api/replay-preview` directly and never proxies to another service.
+4. Each replay is split into chunks no larger than 1.5 MiB (EdgeKV's per-value limit is 1.8 MiB).
+   The small manifest is written last, so a reader cannot observe a partial upload.
 
 Published replays get a URL at `/replay/<id>`. Anyone with the link can watch the replay. The API accepts `.btreplay` archives up to 4 MiB.
 
 ### Verify the API route
 
-After deployment, `POST /api/replay` must reach the ESA region function rather than the static OSS
-origin. Sending a small invalid file should return a JSON `INVALID_ARCHIVE` error, not static XML
-or `405 MethodNotAllowed`:
+After deployment, `POST /api/replay` must reach `edge/api.js` rather than the static asset origin.
+Sending a small invalid file should return a JSON `INVALID_ARCHIVE` error, not static XML or
+`405 MethodNotAllowed`:
 
 ```sh
 curl -i https://bridgetap.bond/api/replay

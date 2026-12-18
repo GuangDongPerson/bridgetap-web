@@ -3,130 +3,111 @@ import test from 'node:test';
 
 import {
   createReplayStore,
-  isMissingObject,
-  normalizePrefix,
-  normalizeRegion,
-  ossAuthorization,
-  ossStringToSign,
-  storageOptions,
+  KV_CHUNK_BYTES,
+  MAX_REPLAY_BYTES,
+  MAX_REPLAY_CHUNKS,
+  REPLAY_KV_NAMESPACE,
 } from '../replay-store.js';
 
-const env = {
-  ALIYUN_OSS_REGION: 'cn-hangzhou',
-  ALIYUN_OSS_BUCKET: 'bridgetap-replays',
-  ALIYUN_OSS_ACCESS_KEY_ID: 'test-id',
-  ALIYUN_OSS_ACCESS_KEY_SECRET: 'test-secret',
-  ALIYUN_OSS_PREFIX: '/replays/',
-};
+class MemoryEdgeKV {
+  static instances = [];
 
-test('storage options normalize region and prefix', () => {
-  assert.equal(normalizeRegion('cn-hangzhou'), 'oss-cn-hangzhou');
-  assert.equal(normalizeRegion('oss-cn-beijing'), 'oss-cn-beijing');
-  assert.equal(normalizePrefix('/replays/'), 'replays');
-  assert.equal(normalizePrefix(''), 'replays');
-  assert.equal(normalizePrefix('/bad prefix/\r\n'), 'badprefix');
+  constructor(options) {
+    this.options = options;
+    this.values = new Map();
+    this.putKeys = [];
+    MemoryEdgeKV.instances.push(this);
+  }
 
-  const options = storageOptions(env);
-  assert.equal(options.region, 'oss-cn-hangzhou');
-  assert.equal(options.bucket, 'bridgetap-replays');
-  assert.equal(options.secure, true);
-  assert.equal(options.endpoint, undefined);
-});
-
-test('missing OSS credentials disable storage explicitly', () => {
-  assert.equal(storageOptions({}), null);
-  assert.equal(
-    storageOptions({...env, ALIYUN_OSS_ACCESS_KEY_SECRET: ''}),
-    null
-  );
-});
-
-test('optional endpoint and STS token are forwarded to the OSS client', () => {
-  const options = storageOptions({
-    ...env,
-    ALIYUN_OSS_ENDPOINT: 'https://oss-cn-hangzhou-internal.aliyuncs.com',
-    ALIYUN_OSS_STS_TOKEN: 'sts-token',
-  });
-  assert.equal(options.endpoint, 'https://oss-cn-hangzhou-internal.aliyuncs.com');
-  assert.equal(options.stsToken, 'sts-token');
-});
-
-test('OSS V1 string-to-sign follows the REST signature layout', () => {
-  const options = storageOptions(env);
-  const date = 'Fri, 18 Dec 2026 19:07:29 GMT';
-  const headers = {
-    'content-type': 'application/octet-stream',
-    'x-oss-date': date,
-  };
-  assert.equal(
-    ossStringToSign('PUT', options, 'replays/abc', headers),
-    [
-      'PUT',
-      '',
-      'application/octet-stream',
-      date,
-      'x-oss-date:' + date,
-      '/bridgetap-replays/replays/abc',
-    ].join('\n')
-  );
-  assert.match(
-    ossAuthorization('PUT', options, 'replays/abc', headers),
-    /^OSS test-id:[A-Za-z0-9+/]+=*$/
-  );
-});
-
-test('replay store signs PUT/GET and uses a private OSS endpoint', async () => {
-  const calls = [];
-  const fetcher = async (url, init) => {
-    calls.push({url: String(url), init});
-    if (init.method === 'GET' && String(url).endsWith('/missing')) {
-      return new Response(null, {status: 404});
+  async put(key, value) {
+    this.putKeys.push(key);
+    if (value instanceof ArrayBuffer) {
+      this.values.set(key, value.slice(0));
+    } else {
+      this.values.set(key, value);
     }
-    if (init.method === 'GET') {
-      return new Response(new Uint8Array([7, 8, 9]), {status: 200});
+  }
+
+  async get(key, options = {}) {
+    const value = this.values.get(key);
+    if (value === undefined) return undefined;
+    if (options.type === 'arrayBuffer') {
+      return value instanceof ArrayBuffer ? value.slice(0) : new TextEncoder().encode(String(value)).buffer;
     }
-    return new Response(null, {status: 200});
-  };
-  const now = () => new Date('2026-12-18T19:07:29Z');
-  const store = createReplayStore(env, fetcher, now);
-  await store.put('abc', new Uint8Array([1, 2, 3]));
-  assert.deepEqual([...await store.get('abc')], [7, 8, 9]);
+    if (options.type === 'text') {
+      return value instanceof ArrayBuffer ? new TextDecoder().decode(value) : String(value);
+    }
+    return value;
+  }
+}
+
+test('uses the bridgetap-replays namespace by default', () => {
+  MemoryEdgeKV.instances.length = 0;
+  const store = createReplayStore({}, MemoryEdgeKV);
+  assert.ok(store);
+  assert.deepEqual(MemoryEdgeKV.instances[0].options, {namespace: REPLAY_KV_NAMESPACE});
+});
+
+test('missing EdgeKV runtime disables storage explicitly', () => {
+  assert.equal(createReplayStore({}, undefined), null);
+});
+
+test('stores and reconstructs a small replay', async () => {
+  const store = createReplayStore({}, MemoryEdgeKV);
+  const source = new Uint8Array([1, 2, 3, 4, 5]);
+  await store.put('abc', source);
+  const kv = MemoryEdgeKV.instances.at(-1);
+
+  assert.deepEqual(kv.putKeys, ['replay:abc:0', 'replay:abc:meta']);
+  assert.deepEqual(await store.get('abc'), source);
+});
+
+test('splits the 4 MiB maximum into three EdgeKV chunks and writes the manifest last', async () => {
+  const store = createReplayStore({}, MemoryEdgeKV);
+  const source = new Uint8Array(MAX_REPLAY_BYTES);
+  source[0] = 0x50;
+  source[KV_CHUNK_BYTES] = 0x4b;
+  source[source.length - 1] = 0x06;
+  await store.put('large', source);
+  const kv = MemoryEdgeKV.instances.at(-1);
+
+  assert.equal(MAX_REPLAY_CHUNKS, 3);
+  assert.deepEqual(kv.putKeys, [
+    'replay:large:0',
+    'replay:large:1',
+    'replay:large:2',
+    'replay:large:meta',
+  ]);
+  assert.equal(kv.values.get('replay:large:0').byteLength, KV_CHUNK_BYTES);
+  assert.ok(kv.values.get('replay:large:2').byteLength <= KV_CHUNK_BYTES);
+  const result = await store.get('large');
+  assert.equal(result.length, source.length);
+  assert.equal(result[0], 0x50);
+  assert.equal(result[KV_CHUNK_BYTES], 0x4b);
+  assert.equal(result[result.length - 1], 0x06);
+});
+
+test('missing or corrupt manifests are handled without returning partial data', async () => {
+  const store = createReplayStore({}, MemoryEdgeKV);
   assert.equal(await store.get('missing'), null);
 
-  assert.equal(
-    calls[0].url,
-    'https://bridgetap-replays.oss-cn-hangzhou.aliyuncs.com/replays/abc'
-  );
-  assert.equal(calls[0].init.method, 'PUT');
-  assert.deepEqual([...calls[0].init.body], [1, 2, 3]);
-  assert.equal(calls[0].init.headers['content-type'], 'application/octet-stream');
-  assert.equal(calls[0].init.headers['x-oss-date'], 'Fri, 18 Dec 2026 19:07:29 GMT');
-  assert.match(calls[0].init.headers.authorization, /^OSS test-id:/);
+  const kv = MemoryEdgeKV.instances.at(-1);
+  await kv.put('replay:bad:meta', '{not-json');
+  await assert.rejects(() => store.get('bad'), /Invalid replay manifest/);
 
-  assert.equal(calls[1].init.method, 'GET');
-  assert.equal(calls[1].init.headers['x-oss-date'], 'Fri, 18 Dec 2026 19:07:29 GMT');
-  assert.equal(calls[1].init.headers['content-type'], undefined);
-  assert.match(calls[1].init.headers.authorization, /^OSS test-id:/);
+  await kv.put('replay:partial:meta', JSON.stringify({
+    version: 1,
+    size: 10,
+    chunks: 1,
+    chunkBytes: KV_CHUNK_BYTES,
+  }));
+  await assert.rejects(() => store.get('partial'), /Replay chunk missing/);
 });
 
-test('custom endpoint receives the bucket subdomain only once', async () => {
-  const calls = [];
-  const store = createReplayStore({
-    ...env,
-    ALIYUN_OSS_ENDPOINT: 'https://oss-cn-hangzhou-internal.aliyuncs.com',
-  }, async (url, init) => {
-    calls.push(String(url));
-    return new Response(new Uint8Array([1]), {status: 200});
-  });
-  await store.get('abc');
-  assert.equal(
-    calls[0],
-    'https://bridgetap-replays.oss-cn-hangzhou-internal.aliyuncs.com/replays/abc'
+test('the store refuses payloads above 4 MiB', async () => {
+  const store = createReplayStore({}, MemoryEdgeKV);
+  await assert.rejects(
+    () => store.put('too-large', new Uint8Array(MAX_REPLAY_BYTES + 1)),
+    /exceeds EdgeKV size limit/
   );
-});
-
-test('only documented missing-object errors are treated as not found', () => {
-  assert.equal(isMissingObject({status: 404}), true);
-  assert.equal(isMissingObject({code: 'NoSuchKey'}), true);
-  assert.equal(isMissingObject({status: 500, code: 'InternalError'}), false);
 });

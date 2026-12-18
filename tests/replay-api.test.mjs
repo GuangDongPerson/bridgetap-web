@@ -18,7 +18,7 @@ function memoryStore(initial = new Map()) {
   };
 }
 
-test('missing OSS configuration returns STORAGE_UNAVAILABLE', async () => {
+test('missing KV storage returns STORAGE_UNAVAILABLE', async () => {
   const response = await handleReplay(
     new Request('https://bridgetap.bond/api/replay'),
     {store: null}
@@ -77,7 +77,7 @@ test('POST rejects wrong media types and bodies over 4 MiB', async () => {
   assert.equal((await huge.json()).code, 'TOO_LARGE');
 });
 
-test('POST validates the archive before writing to OSS', async () => {
+test('POST validates the archive before writing to EdgeKV', async () => {
   const store = memoryStore();
   const response = await handleReplay(
     new Request('https://bridgetap.bond/api/replay', {
@@ -96,7 +96,7 @@ test('POST validates the archive before writing to OSS', async () => {
   assert.equal(store.objects.size, 0);
 });
 
-test('POST writes a valid replay to OSS and returns its UUID', async () => {
+test('POST writes a valid replay to EdgeKV and returns its UUID', async () => {
   const store = memoryStore();
   const source = new Uint8Array([0x50, 0x4b, 0x05, 0x06]);
   const response = await handleReplay(
