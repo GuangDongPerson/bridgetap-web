@@ -53,10 +53,13 @@ https://bridgetap.bond/xelun/releases/download/v2.1.6/Xelun-Launcher-2.1.6.exe
 https://bridgetap.bond/xelun/releases/download/v2.1.6/Xelun-Launcher-2.1.6.exe.sha256
 ```
 
+`public/xelun/latest.json` is the machine-readable update feed fetched concurrently with the GitHub
+Release API. Its `sha256` and `assets[].digest` fields carry the expected digest directly, so a
+launcher using the Mainland China source does not need an extra checksum download.
+
 When publishing another launcher version, copy both the portable `.exe` and its `.sha256` sidecar
-into `public/xelun/releases/download/<tag>/`. The updater maps both GitHub asset URLs to this tree
-when the `BridgeTap (Mainland China)` route is selected; the executable and checksum are always
-downloaded from the same selected route.
+into `public/xelun/releases/download/<tag>/` and update `public/xelun/latest.json`. The updater maps
+GitHub asset URLs to this tree when the `中国大陆线路` route is selected.
 
 ### Verify the API route
 

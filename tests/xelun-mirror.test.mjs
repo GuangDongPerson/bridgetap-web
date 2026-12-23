@@ -29,3 +29,18 @@ test('every hosted Xelun launcher has a matching SHA256 sidecar', () => {
     }
   }
 });
+
+test('latest.json points at a hosted launcher and carries its SHA256 directly', () => {
+  const latest = JSON.parse(
+    readFileSync(new URL('../public/xelun/latest.json', import.meta.url), 'utf8')
+  );
+  const executable = latest.assets.find((asset) => asset.name.endsWith('.exe'));
+  assert.ok(executable, 'latest.json contains no launcher executable');
+  const binary = releasesRoot + latest.tag_name + '/' + executable.name;
+  assert.ok(existsSync(binary), 'latest.json points at an unhosted executable');
+  const digest = createHash('sha256').update(readFileSync(binary)).digest('hex');
+  assert.match(latest.sha256, /^[a-f0-9]{64}$/);
+  assert.equal(latest.sha256, digest);
+  assert.equal(executable.digest, 'sha256:' + digest);
+  assert.equal(executable.size, readFileSync(binary).length);
+});

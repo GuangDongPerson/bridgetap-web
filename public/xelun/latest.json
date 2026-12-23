@@ -1,0 +1,19 @@
+{
+  "tag_name": "v2.1.6",
+  "body": "## Xelun Launcher 2.1.6\n\n- Independent Badlion Screenshot COPY fix distribution.\n- Fixed Lunar Client session authentication and Badlion JWT exchange.\n- Fixed Badlion headless-host cleanup after the game exits.\n- Added the Mainland China update mirror.\n\n---\n\n## Xelun 启动器 2.1.6\n\n- 截图复制修复插件改为独立发布。\n- 修复 Lunar Client 会话认证与 Badlion JWT 交换。\n- 修复 Badlion 退出后无头宿主残留。\n- 新增中国大陆更新源。",
+  "sha256": "48fe5a5cb9422618a939bc446922de33b02ba26fa4a99b4bb8f253b5912dc33c",
+  "assets": [
+    {
+      "name": "Xelun-Launcher-2.1.6.exe",
+      "size": 8294317,
+      "browser_download_url": "https://github.com/GuangDongPerson/Xelun-launcher/releases/download/v2.1.6/Xelun-Launcher-2.1.6.exe",
+      "digest": "sha256:48fe5a5cb9422618a939bc446922de33b02ba26fa4a99b4bb8f253b5912dc33c"
+    },
+    {
+      "name": "Xelun-Launcher-2.1.6.exe.sha256",
+      "size": 91,
+      "browser_download_url": "https://github.com/GuangDongPerson/Xelun-launcher/releases/download/v2.1.6/Xelun-Launcher-2.1.6.exe.sha256",
+      "digest": "sha256:795f79af7470844467f3f2fd3f8f9e2554df5afbad6bd6463eda966c9bd47de7"
+    }
+  ]
+}
