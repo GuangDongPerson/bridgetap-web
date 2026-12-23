@@ -5,7 +5,6 @@
   "edgeFunctionFirst": [
     "/api/replay",
     "/api/replay-preview",
-    "/replay",
     "/replay/*"
   ],
   "assets": {

@@ -10,8 +10,10 @@ export default {
     if (pathname === '/api/replay') return handleReplay(request);
     if (pathname === '/api/replay-preview') return handleReplayPreview(request);
 
-    if (pathname === '/replay' || pathname === '/replay/') {
-      return Response.redirect(new URL('/', url).toString(), 302);
+    if (pathname === '/replay/') {
+      // `/replay` is the canonical local-replay route. Only the trailing-slash form
+      // reaches the edge function because `/replay` itself is left to the SPA fallback.
+      return Response.redirect(new URL('/replay', url).toString(), 301);
     }
 
     const replay = pathname.match(replayPath);

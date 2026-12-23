@@ -1,12 +1,22 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 
 import edgeApi from '../edge/api.js';
 
-test('/replay redirects to the static homepage', async () => {
-  const response = await edgeApi.fetch(new Request('https://bridgetap.bond/replay'));
-  assert.equal(response.status, 302);
-  assert.equal(response.headers.get('location'), 'https://bridgetap.bond/');
+test('/replay stays on the SPA asset fallback instead of passing through the edge function', () => {
+  const config = JSON.parse(
+    readFileSync(new URL('../esa.jsonc', import.meta.url), 'utf8')
+  );
+  assert.equal(config.assets.notFoundStrategy, 'singlePageApplication');
+  assert.equal(config.edgeFunctionFirst.includes('/replay'), false);
+  assert.equal(config.edgeFunctionFirst.includes('/replay/*'), true);
+});
+
+test('/replay/ canonicalizes to the local replay route', async () => {
+  const response = await edgeApi.fetch(new Request('https://bridgetap.bond/replay/'));
+  assert.equal(response.status, 301);
+  assert.equal(response.headers.get('location'), 'https://bridgetap.bond/replay');
 });
 
 test('/replay/<uuid> redirects into the SPA query route', async () => {
